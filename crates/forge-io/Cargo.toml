@@ -1,0 +1,32 @@
+[package]
+name = "forge-io"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "ZIP-based .forge project container save/load and PNG export."
+
+[dependencies]
+forge-core.workspace = true
+forge-color.workspace = true
+forge-raster.workspace = true
+forge-document.workspace = true
+forge-compositor.workspace = true
+forge-vector.workspace = true
+forge-3d.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+forge-history.workspace = true
+forge-tools.workspace = true
+forge-input.workspace = true
+glam.workspace = true
+
+[[bench]]
+name = "engine_bench"
+harness = false

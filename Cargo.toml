@@ -1,0 +1,83 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/forge-core",
+    "crates/forge-color",
+    "crates/forge-raster",
+    "crates/forge-vector",
+    "crates/forge-animation",
+    "crates/forge-document",
+    "crates/forge-compositor",
+    "crates/forge-input",
+    "crates/forge-tools",
+    "crates/forge-history",
+    "crates/forge-assets",
+    "crates/forge-io",
+    "crates/forge-render",
+    "crates/forge-ui",
+    "crates/forge-3d",
+    "apps/forge-desktop",
+    "apps/forge-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0 OR MIT"
+authors = ["FORGE Contributors"]
+repository = "https://github.com/forge-engine/forge"
+
+[workspace.dependencies]
+# Core & math
+glam = { version = "0.34", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+uuid = { version = "1.20", features = ["v4", "serde"] }
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+rayon = "1.11"
+bytemuck = { version = "1.25", features = ["derive"] }
+
+# Imaging & IO
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+# Rendering & Desktop UI (versions pinned to match egui 0.38.1)
+wgpu = "30.0"
+winit = "0.30.13"
+egui = { version = "0.38.1", features = ["default_fonts"] }
+egui-wgpu = "0.38.1"
+egui-winit = "0.38.1"
+pollster = "1.0"
+
+# CLI & Dialogs
+clap = { version = "4.6", features = ["derive"] }
+rfd = "0.18"
+criterion = "0.8"
+
+# Internal workspace crates
+forge-core = { path = "crates/forge-core" }
+forge-color = { path = "crates/forge-color" }
+forge-raster = { path = "crates/forge-raster" }
+forge-vector = { path = "crates/forge-vector" }
+forge-animation = { path = "crates/forge-animation" }
+forge-document = { path = "crates/forge-document" }
+forge-compositor = { path = "crates/forge-compositor" }
+forge-input = { path = "crates/forge-input" }
+forge-tools = { path = "crates/forge-tools" }
+forge-history = { path = "crates/forge-history" }
+forge-assets = { path = "crates/forge-assets" }
+forge-io = { path = "crates/forge-io" }
+forge-render = { path = "crates/forge-render" }
+forge-ui = { path = "crates/forge-ui" }
+forge-3d = { path = "crates/forge-3d" }
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

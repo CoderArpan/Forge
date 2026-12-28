@@ -1,0 +1,11 @@
+[package]
+name = "forge-color"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Color representation, sRGB/linear conversions, and palettes for FORGE."
+
+[dependencies]
+serde.workspace = true

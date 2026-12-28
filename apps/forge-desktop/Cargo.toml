@@ -1,0 +1,34 @@
+[package]
+name = "forge-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Native winit + wgpu + egui desktop application for FORGE."
+
+[dependencies]
+forge-core.workspace = true
+forge-color.workspace = true
+forge-raster.workspace = true
+forge-vector.workspace = true
+forge-animation.workspace = true
+forge-3d.workspace = true
+forge-document.workspace = true
+forge-compositor.workspace = true
+forge-input.workspace = true
+forge-tools.workspace = true
+forge-history.workspace = true
+forge-io.workspace = true
+forge-render.workspace = true
+forge-ui.workspace = true
+egui.workspace = true
+egui-wgpu.workspace = true
+egui-winit.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+glam.workspace = true
+pollster.workspace = true
+rfd.workspace = true
+image.workspace = true
+tracing.workspace = true

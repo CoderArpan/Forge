@@ -1,0 +1,16 @@
+[package]
+name = "forge-3d"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Independent pure-Rust 3D scene, primitives, orbit camera, and Z-buffered tile rasterizer for FORGE."
+
+[dependencies]
+forge-core.workspace = true
+forge-color.workspace = true
+forge-raster.workspace = true
+glam.workspace = true
+serde.workspace = true
+serde_json.workspace = true

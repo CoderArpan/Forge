@@ -1,0 +1,15 @@
+[package]
+name = "forge-vector"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Vector path and Bezier data structures for FORGE (0.2+)."
+
+[dependencies]
+forge-core.workspace = true
+forge-color.workspace = true
+forge-raster.workspace = true
+glam.workspace = true
+serde.workspace = true

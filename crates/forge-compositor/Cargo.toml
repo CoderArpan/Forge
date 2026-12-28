@@ -1,0 +1,16 @@
+[package]
+name = "forge-compositor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "CPU reference layer compositing and dirty-region flattening for FORGE."
+
+[dependencies]
+forge-core.workspace = true
+forge-color.workspace = true
+forge-raster.workspace = true
+forge-vector.workspace = true
+forge-3d.workspace = true
+forge-document.workspace = true

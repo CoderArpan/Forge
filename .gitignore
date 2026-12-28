@@ -1,0 +1,10 @@
+/target
+Cargo.lock
+*.forge
+*.forge.bak
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

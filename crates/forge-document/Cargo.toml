@@ -1,0 +1,18 @@
+[package]
+name = "forge-document"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Serializable document model, layer hierarchy, and state for FORGE (no renderer dependency)."
+
+[dependencies]
+forge-core.workspace = true
+forge-color.workspace = true
+forge-raster.workspace = true
+forge-vector.workspace = true
+forge-animation.workspace = true
+forge-3d.workspace = true
+forge-assets.workspace = true
+serde.workspace = true

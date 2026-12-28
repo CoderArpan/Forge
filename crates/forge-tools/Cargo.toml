@@ -1,0 +1,16 @@
+[package]
+name = "forge-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Drawing tools, brush settings, and continuous stroke interpolation for FORGE."
+
+[dependencies]
+forge-core.workspace = true
+forge-color.workspace = true
+forge-raster.workspace = true
+forge-input.workspace = true
+glam.workspace = true
+serde.workspace = true
