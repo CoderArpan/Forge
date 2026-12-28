@@ -909,9 +909,12 @@ impl ForgeDesktopApp {
     }
 
     fn sync_all_allocated_tiles(&mut self) {
-        let mut coords = Vec::new();
+        let mut coords = HashSet::new();
         let current_frame = self.doc.timeline.current_frame;
         for layer in &self.doc.layers {
+            if !layer.visible || layer.opacity <= 0.0 {
+                continue;
+            }
             match &layer.content {
                 LayerContent::Raster(grid) => {
                     coords.extend(grid.iter_tiles().map(|(c, _)| *c));
@@ -928,23 +931,30 @@ impl ForgeDesktopApp {
                     if let Some(grid) = track.get_frame(current_frame) {
                         coords.extend(grid.iter_tiles().map(|(c, _)| *c));
                     }
-                    if self.doc.timeline.onion_skin_enabled {
-                        if current_frame > 0
-                            && let Some(prev) = track.get_frame(current_frame - 1)
+                    if !self.doc.timeline.is_playing {
+                        if let Some(pin) = self.doc.timeline.pinned_ref_frame
+                            && let Some(ref_grid) = track.get_frame(pin)
                         {
-                            coords.extend(prev.iter_tiles().map(|(c, _)| *c));
+                            coords.extend(ref_grid.iter_tiles().map(|(c, _)| *c));
                         }
-                        if let Some(next) = track.get_frame(current_frame + 1) {
-                            coords.extend(next.iter_tiles().map(|(c, _)| *c));
+                        if self.doc.timeline.onion_skin_enabled {
+                            if current_frame > 0
+                                && let Some(prev) = track.get_frame(current_frame - 1)
+                            {
+                                coords.extend(prev.iter_tiles().map(|(c, _)| *c));
+                            }
+                            if let Some(next) = track.get_frame(current_frame + 1) {
+                                coords.extend(next.iter_tiles().map(|(c, _)| *c));
+                            }
                         }
                     }
                 }
             }
         }
         if let Some(gpu) = &mut self.gpu {
-            gpu.canvas_renderer.invalidate_all();
+            gpu.canvas_renderer.retain_tiles(&coords);
         }
-        self.sync_gpu_tiles(&coords);
+        self.pending_dirty_tiles.extend(coords);
     }
 
     fn handle_commands(&mut self, commands: Vec<UiCommand>) {
@@ -1068,12 +1078,14 @@ impl ForgeDesktopApp {
                     let ba = self.doc.active_layer_id;
                     let idx = self.doc.layers.len() + 1;
                     self.doc.add_animation_layer(format!("Anim {idx}"));
+                    self.doc.timeline.onion_skin_enabled = true;
                     self.history.push_layers_change(
                         bl,
                         ba,
                         self.doc.layers.clone(),
                         self.doc.active_layer_id,
                     );
+                    self.sync_all_allocated_tiles();
                 }
                 UiCommand::Add3DLayer => {
                     let bl = self.doc.layers.clone();
@@ -1881,6 +1893,14 @@ impl ForgeDesktopApp {
                 }
                 UiCommand::ToggleOnionSkin => {
                     self.doc.timeline.onion_skin_enabled = !self.doc.timeline.onion_skin_enabled;
+                    self.sync_all_allocated_tiles();
+                }
+                UiCommand::TogglePinRefFrame => {
+                    if self.doc.timeline.pinned_ref_frame.is_some() {
+                        self.doc.timeline.pinned_ref_frame = None;
+                    } else {
+                        self.doc.timeline.pinned_ref_frame = Some(self.doc.timeline.current_frame);
+                    }
                     self.sync_all_allocated_tiles();
                 }
                 UiCommand::SetLayerKeyframe {

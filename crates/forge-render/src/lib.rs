@@ -15,7 +15,8 @@ use forge_compositor::composite_tile_rgba8;
 use forge_core::{CanvasSize, MemoryBudget, TILE_SIZE, TileCoord, ViewportTransform};
 use forge_document::Document;
 use glam::Vec2;
-use std::collections::{HashMap, VecDeque};
+use rayon::prelude::*;
+use std::collections::{HashMap, HashSet, VecDeque};
 use tracing::{info, warn};
 
 #[repr(C)]
@@ -77,6 +78,11 @@ impl GpuTileCache {
     pub fn clear(&mut self) {
         self.entries.clear();
         self.lru.clear();
+    }
+
+    pub fn retain(&mut self, keep: &HashSet<TileCoord>) {
+        self.entries.retain(|c, _| keep.contains(c));
+        self.lru.retain(|c| keep.contains(c));
     }
 }
 
@@ -258,7 +264,12 @@ impl CanvasRenderer {
         self.tile_cache.clear();
     }
 
-    /// Upload only dirty 256x256 tiles to the GPU texture cache.
+    /// Keep only cached GPU tiles present in `keep`, avoiding texture recreation across frames.
+    pub fn retain_tiles(&mut self, keep: &HashSet<TileCoord>) {
+        self.tile_cache.retain(keep);
+    }
+
+    /// Upload only dirty 256x256 tiles to the GPU texture cache (composited in parallel).
     pub fn sync_dirty_tiles(
         &mut self,
         device: &wgpu::Device,
@@ -266,8 +277,19 @@ impl CanvasRenderer {
         doc: &Document,
         dirty_coords: &[TileCoord],
     ) {
-        for &coord in dirty_coords {
-            let rgba = composite_tile_rgba8(doc, coord);
+        let composited: Vec<(TileCoord, Vec<u8>)> = if dirty_coords.len() > 1 {
+            dirty_coords
+                .par_iter()
+                .map(|&coord| (coord, composite_tile_rgba8(doc, coord)))
+                .collect()
+        } else {
+            dirty_coords
+                .iter()
+                .map(|&coord| (coord, composite_tile_rgba8(doc, coord)))
+                .collect()
+        };
+
+        for (coord, rgba) in composited {
             if let Some(existing) = self.tile_cache.entries.get(&coord) {
                 queue.write_texture(
                     wgpu::TexelCopyTextureInfo {

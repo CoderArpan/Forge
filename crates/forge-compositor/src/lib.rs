@@ -100,32 +100,50 @@ pub fn composite_document_rgba8(doc: &Document) -> Vec<u8> {
             }
             LayerContent::Animation(track) => {
                 let f = doc.timeline.current_frame;
-                if doc.timeline.onion_skin_enabled && !doc.timeline.is_playing {
-                    if f > 0
-                        && let Some(prev) = track.get_frame(f - 1)
+                if !doc.timeline.is_playing {
+                    if let Some(pin) = doc.timeline.pinned_ref_frame
+                        && pin != f
+                        && let Some(ref_grid) = track.get_frame(pin)
                     {
                         blend_grid_into_doc(
                             &mut out,
                             doc,
-                            prev,
+                            ref_grid,
                             layer.opacity * 0.25,
                             BlendMode::Normal,
-                            Some([70, 140, 255]),
+                            Some([255, 190, 60]),
                             None,
                         );
                     }
-                    if f + 1 < doc.timeline.frame_count
-                        && let Some(next) = track.get_frame(f + 1)
-                    {
-                        blend_grid_into_doc(
-                            &mut out,
-                            doc,
-                            next,
-                            layer.opacity * 0.20,
-                            BlendMode::Normal,
-                            Some([70, 210, 120]),
-                            None,
-                        );
+                    if doc.timeline.onion_skin_enabled {
+                        if f > 0
+                            && doc.timeline.pinned_ref_frame != Some(f - 1)
+                            && let Some(prev) = track.get_frame(f - 1)
+                        {
+                            blend_grid_into_doc(
+                                &mut out,
+                                doc,
+                                prev,
+                                layer.opacity * 0.25,
+                                BlendMode::Normal,
+                                Some([70, 140, 255]),
+                                None,
+                            );
+                        }
+                        if f + 1 < doc.timeline.frame_count
+                            && doc.timeline.pinned_ref_frame != Some(f + 1)
+                            && let Some(next) = track.get_frame(f + 1)
+                        {
+                            blend_grid_into_doc(
+                                &mut out,
+                                doc,
+                                next,
+                                layer.opacity * 0.20,
+                                BlendMode::Normal,
+                                Some([70, 210, 120]),
+                                None,
+                            );
+                        }
                     }
                 }
                 if let Some(curr) = track.get_frame(f) {
@@ -286,30 +304,47 @@ pub fn composite_tile_rgba8(doc: &Document, coord: TileCoord) -> Vec<u8> {
             }
             LayerContent::Animation(track) => {
                 let f = doc.timeline.current_frame;
-                if doc.timeline.onion_skin_enabled && !doc.timeline.is_playing {
-                    if f > 0
-                        && let Some(prev) = track.get_frame(f - 1)
+                if !doc.timeline.is_playing {
+                    if let Some(pin) = doc.timeline.pinned_ref_frame
+                        && pin != f
+                        && let Some(ref_grid) = track.get_frame(pin)
                     {
                         blend_tile_slice(
                             &mut out,
-                            Cow::Borrowed(prev),
+                            Cow::Borrowed(ref_grid),
                             coord,
                             layer.opacity * 0.25,
                             BlendMode::Normal,
-                            Some([70, 140, 255]),
+                            Some([255, 190, 60]),
                         );
                     }
-                    if f + 1 < doc.timeline.frame_count
-                        && let Some(next) = track.get_frame(f + 1)
-                    {
-                        blend_tile_slice(
-                            &mut out,
-                            Cow::Borrowed(next),
-                            coord,
-                            layer.opacity * 0.20,
-                            BlendMode::Normal,
-                            Some([70, 210, 120]),
-                        );
+                    if doc.timeline.onion_skin_enabled {
+                        if f > 0
+                            && doc.timeline.pinned_ref_frame != Some(f - 1)
+                            && let Some(prev) = track.get_frame(f - 1)
+                        {
+                            blend_tile_slice(
+                                &mut out,
+                                Cow::Borrowed(prev),
+                                coord,
+                                layer.opacity * 0.25,
+                                BlendMode::Normal,
+                                Some([70, 140, 255]),
+                            );
+                        }
+                        if f + 1 < doc.timeline.frame_count
+                            && doc.timeline.pinned_ref_frame != Some(f + 1)
+                            && let Some(next) = track.get_frame(f + 1)
+                        {
+                            blend_tile_slice(
+                                &mut out,
+                                Cow::Borrowed(next),
+                                coord,
+                                layer.opacity * 0.20,
+                                BlendMode::Normal,
+                                Some([70, 210, 120]),
+                            );
+                        }
                     }
                 }
                 if let Some(curr) = track.get_frame(f) {

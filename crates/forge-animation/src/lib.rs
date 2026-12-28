@@ -21,6 +21,8 @@ pub struct TimelineConfig {
     pub current_frame: u32,
     pub onion_skin_enabled: bool,
     #[serde(default)]
+    pub pinned_ref_frame: Option<u32>,
+    #[serde(default)]
     pub camera_keyframes: Vec<Camera2DKeyframe>,
     #[serde(default)]
     pub beat_markers: Vec<u32>,
@@ -35,6 +37,7 @@ impl Default for TimelineConfig {
             frame_count: 12,
             current_frame: 0,
             onion_skin_enabled: false,
+            pinned_ref_frame: None,
             camera_keyframes: Vec::new(),
             beat_markers: Vec::new(),
             is_playing: false,

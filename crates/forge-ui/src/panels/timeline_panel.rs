@@ -80,8 +80,28 @@ pub fn show_timeline_panel(
                 }
 
                 let mut onion = doc.timeline.onion_skin_enabled;
-                if ui.checkbox(&mut onion, "Onion Skin").changed() {
+                if ui
+                    .checkbox(&mut onion, "Onion Skin")
+                    .on_hover_text(
+                        "Show previous frame (blue) & next frame (green) as ghost reference",
+                    )
+                    .changed()
+                {
                     commands.push(UiCommand::ToggleOnionSkin);
+                }
+
+                let pin_label = match doc.timeline.pinned_ref_frame {
+                    Some(pin) => format!("Ref: F{}", pin + 1),
+                    None => format!("Pin F{}", doc.timeline.current_frame + 1),
+                };
+                if ui
+                    .selectable_label(doc.timeline.pinned_ref_frame.is_some(), pin_label)
+                    .on_hover_text(
+                        "Pin/unpin a reference frame (amber ghost) visible across all frames",
+                    )
+                    .clicked()
+                {
+                    commands.push(UiCommand::TogglePinRefFrame);
                 }
 
                 if ui.button("Export GIF").clicked() {

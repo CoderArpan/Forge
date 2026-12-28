@@ -216,6 +216,7 @@ pub enum UiCommand {
     SetFps(f32),
     SetFrameCount(u32),
     ToggleOnionSkin,
+    TogglePinRefFrame,
     SetLayerKeyframe {
         offset_x: f32,
         offset_y: f32,
